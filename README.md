@@ -119,16 +119,16 @@ sh /mnt/us/extensions/booktrail/bin/metrics_setup.sh enable
 
 不要手动将 Booktrail 的 `syslog-ng` 配置文件覆盖到 Kindle 系统目录。管理脚本会负责合并和维护 Booktrail 自己的规则。
 
-### 5. 启动图形界面
+### 5. 启动 Booktrail
 
 安全断开 Kindle 与电脑的 USB 连接后：
 
-1. 打开 Kindle 的 KUAL。
-2. 找到 Booktrail 阅读统计菜单。
-3. 启动 Booktrail 阅读记录采集器。
-4. 也可以从 Kindle 主页打开 Booktrail 入口（如果设备已显示该入口）。
+1. 返回 Kindle 主页。
+2. 打开 Booktrail 主页入口（由 `documents/Booktrail.sh` 提供）。
+3. 图形界面打开后，即可查看本地阅读统计。
+4. 如需手动控制采集器，再打开 KUAL 的 Booktrail 菜单，选择开启或停止阅读记录采集器。
 
-图形界面启动后，即可查看本地阅读统计。
+KUAL 菜单负责控制后台采集器；Kindle 主页中的 Booktrail 入口负责启动图形界面。
 
 ## 日常使用
 
