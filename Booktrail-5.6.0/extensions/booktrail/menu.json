@@ -13,6 +13,13 @@
       "exitmenu": true,
       "refresh": false,
       "internal": "Stop Booktrail Reading Collector"
+    },
+    {
+      "name": "初始化阅读采集服务",
+      "action": "./bin/metrics_setup.sh enable",
+      "exitmenu": true,
+      "refresh": false,
+      "internal": "Initialize and enable Booktrail Reading Collector"
     }
   ]
 }
