@@ -1,187 +1,224 @@
 # Booktrail
 
-**Booktrail v5.6.0** 是一款运行于 **Kindle 原生系统**的本地阅读统计工具，用于记录、整理和查看阅读轨迹。
+Booktrail 是一款运行于越狱 Kindle 原生系统的本地阅读统计工具。它记录阅读活动，并将阅读数据整理为书籍、阅读会话和统计信息，帮助读者回顾自己的阅读过程。
 
-Booktrail 不替换 Kindle 原有阅读器。阅读数据保存在 Kindle 本地 SQLite 数据库中，不依赖云服务。
+Booktrail 不替换 Kindle 原有阅读器。它在 Kindle 本地运行，使用 SQLite 保存阅读数据，不要求用户注册账号，也不依赖云端服务。
 
-## 功能
+## 项目目标
 
-- 📚 记录阅读会话、阅读时间与阅读进度
-- 📖 按书籍查看累计阅读时长、阅读进度和阅读详情
-- 📅 查看每日、每周、每月及年度阅读数据
-- 📊 查看阅读统计与阅读轨迹
-- 📚 对同一本书的不同版本标题进行归一化与聚合，避免重复统计
-- 🖼️ 支持书籍封面与书籍详情展示
-- ⚙️ 提供本地设置与采集控制
-- 💾 数据保存在 Kindle 本地 SQLite 数据库
-- 🔒 无登录、Token、HTTP、云同步或网络服务依赖
-- ⚡ 针对 Kindle ARMHF 硬件和原生阅读系统设计
+Booktrail 希望把 Kindle 分散的阅读活动整理成长期、连续、可回顾的阅读记录。
 
-## 5.6.0 版本说明
+项目主要关注：
 
-### 阅读详情图表
+- **阅读记录**：采集阅读活动，整理阅读会话、阅读时间和阅读进度。
+- **书籍统计**：按书籍查看累计阅读时长、阅读进度和阅读详情。
+- **时间统计**：查看每日、每周、每月和年度阅读数据。
+- **阅读轨迹**：通过统计视图回顾阅读习惯和阅读变化。
+- **书籍归一化**：识别同一本书的不同标题或版本，减少重复统计。
+- **书籍展示**：显示书籍封面和相关信息。
+- **本地管理**：提供阅读采集控制和本地数据管理能力。
 
-- 阅读详情柱状图的横坐标只显示日期。
-- 同一年内的数据使用“月-日”格式。
-- 跨年的数据使用“年-月-日”格式。
+## 工作方式
 
-### 阅读时间与完成时间
+Booktrail 由 Kindle 端的图形界面、阅读数据采集组件和本地数据库组成。
 
-`last_read_time` 和 `completed_at` 是两个独立字段，分别记录最近阅读时间和书籍完成时间，不应混用。
+1. Kindle 原生阅读系统产生阅读活动日志。
+2. Booktrail 采集组件读取相关阅读事件。
+3. 采集组件将事件整理并写入本地数据库。
+4. 图形界面读取数据库，展示书籍信息、阅读详情和统计结果。
 
-已读完的书籍再次阅读时，只有同时满足以下条件，才更新 `completed_at`：
-
-1. 单次逻辑阅读会话的累计有效阅读时间**严格超过 5 分钟**；
-2. 存在实际翻页或 Kindle 阅读位置变化的证据。
-
-重读不要求重新读完整本书。仅打开书籍、停留或没有实际阅读活动，不应触发完成时间更新。
-
-### 5.6.0 验收状态
-
-| 验收项目 | 状态 |
-|---|---|
-| Native 自动化测试 | 已完成 |
-| ARMHF Release 构建 | 已完成 |
-| 发布包校验 | 已完成 |
-| KPW6 实机安装与运行验收 | 已完成 |
-| KPW6 实机验收结果 | 未发现问题 |
-
-**5.6.0 的构建、自动化测试、发布包校验和 KPW6 实机验收均已完成。**
-
-## 适用环境
-
-- 已越狱的 Kindle
-- Kindle 原生阅读系统
-- 已安装并可以正常使用 **KUAL（Kindle Unified Application Launcher）**
-- 已验证的 Kindle 固件：**5.17.1.0.4**
-- KPW6 已完成 5.6.0 实机安装与运行验收
-
-Booktrail 不适用于未越狱设备。
-
-## 安装
-
-### 1. 准备安装包
-
-使用 **5.6.0** 对应的 Kindle 发布包。不要混用不同版本的部署文件。
-
-### 2. 安装 Booktrail
-
-将发布包中的 `extensions/booktrail/` 目录完整复制到 Kindle：
-
-```text
-/mnt/us/extensions/booktrail/
-```
-
-安装后应确保 `booktrail` 目录直接位于 `extensions` 下，不要多嵌套一层目录。
-
-### 3. 安装 Kindle 主页入口
-
-如果发布包提供 `documents/Booktrail.sh`，将其复制到：
-
-```text
-/mnt/us/documents/Booktrail.sh
-```
-
-不要修改入口文件名，也不要把整个 `documents` 文件夹复制进去。
-
-### 4. 从 KUAL 启动
-
-安全断开 Kindle 与电脑的连接后：
-
-1. 打开 **KUAL**；
-2. 找到 **Booktrail 阅读统计**；
-3. 点击启动 Booktrail。
-
-## 数据库
-
-Booktrail 使用本地 SQLite 数据库：
+主要数据保存在：
 
 ```text
 /mnt/us/extensions/booktrail/booktrail.db
 ```
 
-数据库记录书籍信息、阅读会话及统计数据。
+阅读采集会使用 Kindle 的 `syslog-ng` 日志系统。安装和停用时，应通过 Booktrail 自带的管理脚本维护采集规则，不要手动覆盖 Kindle 原有的日志配置。
 
-升级版本时，请保留原有数据库和备份文件。不要直接删除数据库，以免丢失历史阅读数据。标准升级包不包含用户阅读数据库。
+## 运行环境
 
-## 阅读数据采集
+使用 Booktrail 前，需要满足以下条件：
 
-Booktrail 通过 Kindle 系统阅读日志采集阅读事件，并由后台组件整理为阅读会话。
+- Kindle 已完成越狱。
+- Kindle 使用原生系统。
+- 设备支持 Booktrail 所需的 Kindle ARMHF 运行环境。
+- 已安装并能正常打开 KUAL（Kindle Unified Application Launcher）。
+- 设备允许安装和运行第三方 Kindle 扩展。
 
-采集配置涉及 Kindle 的 `syslog-ng`。**不要直接覆盖 Kindle 原有的 syslog-ng 配置文件**，应使用 Booktrail 提供的管理流程，以保留配置合并、校验和恢复逻辑。
+Booktrail 面向 Kindle 原生系统，不适用于未越狱设备，也不是 Kindle 电子书阅读器的替代品。
 
-## 安装验证
+## 首次部署
 
-安装后可依次确认：
+以下步骤用于从未安装过 Booktrail 的 Kindle。若设备上已经存在阅读数据库，请先阅读本节中的数据库保护说明。
 
-1. Kindle 主页能够看到 Booktrail 入口（如果安装包包含主页入口）；
-2. KUAL 中能够看到 **Booktrail 阅读统计**；
-3. Booktrail GUI 能够正常打开；
-4. `/mnt/us/extensions/booktrail/booktrail.db` 已创建或原有数据库仍可正常使用；
-5. 阅读一段时间后重新打开 Booktrail，确认阅读统计发生变化。
+### 1. 准备文件
 
-5.6.0 已完成 KPW6 实机安装与运行验收，验收未发现问题。
-
-## 卸载
-
-卸载前应先停止 Booktrail 后台采集，并保留数据库备份。
-
-如安装了 Kindle 主页入口，删除：
+从仓库中获取部署文件并解压。进入部署包目录后，应能看到以下结构：
 
 ```text
-/mnt/us/documents/Booktrail.sh
+部署包目录/
+├── extensions/
+│   └── booktrail/
+│       ├── bin/
+│       ├── etc/
+│       ├── config.xml
+│       └── menu.json
+├── documents/
+│   └── Booktrail.sh
+└── SHA256SUMS
 ```
 
-再删除 Booktrail 程序目录：
+建议先在电脑上校验部署文件：
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+校验命令应在 `SHA256SUMS` 所在目录执行。校验失败时，不要继续安装；请重新获取部署文件。
+
+### 2. 连接 Kindle 并复制程序文件
+
+使用 USB 将 Kindle 连接到电脑。打开 Kindle 的用户存储目录，将部署包中的：
+
+- `extensions/booktrail/` 复制到 Kindle 的 `/mnt/us/extensions/booktrail/`。
+- `documents/Booktrail.sh` 复制到 Kindle 的 `/mnt/us/documents/Booktrail.sh`。
+
+复制完成后，目录层级应为：
 
 ```text
 /mnt/us/extensions/booktrail/
+/mnt/us/documents/Booktrail.sh
 ```
 
-**不要直接删除或清空 Kindle 系统中的 `syslog-ng.conf`。** 采集配置可能已经合并到系统日志配置中，卸载时应使用 Booktrail 提供的停用流程恢复配置。
+不要把整个 `extensions` 或 `documents` 目录额外嵌套一层。
 
-## 从源码构建
+### 3. 保护数据库
 
-Booktrail GUI 使用：
+首次安装时，如果 Kindle 上还没有 `booktrail.db`，Booktrail 会在初始化采集服务时创建数据库。
 
-- C++17
-- Meson
-- GTK+ 2
-- GDK Pixbuf 2
-- SQLite3
-- Kindle ARMHF / Linux
+**不要把部署包中的 `booktrail.db` 复制到 Kindle，也不要覆盖设备上已有的数据库。** 如果设备上已经存在数据库，应保留原文件；如果这是全新安装，则让初始化脚本自行创建数据库。
 
-宿主环境可以运行：
+如果你是从其他安装迁移过来，请先备份原数据库，再确认目标目录中的数据库文件没有被覆盖。
+
+### 4. 初始化阅读采集服务
+
+首次部署需要初始化采集配置和后台服务。通过 Kindle 上具有 root 权限的命令执行环境运行：
 
 ```sh
-meson setup build-local --buildtype=debug
-meson compile -C build-local
-meson test -C build-local --print-errorlogs
+sh /mnt/us/extensions/booktrail/bin/metrics_setup.sh enable
 ```
 
-Kindle ARMHF Release 构建：
+该命令会依次执行以下操作：
+
+- 检查或初始化 Booktrail 数据库。
+- 将 Booktrail 专用采集规则合并到 Kindle 的 `syslog-ng` 配置中。
+- 校验合并后的配置，并在必要时恢复失败的配置变更。
+- 安装 Booktrail 后台自启动服务。
+- 启动阅读数据采集器。
+- 写入采集启用标记。
+
+不要手动将 Booktrail 的 `syslog-ng` 配置文件覆盖到 Kindle 系统目录。管理脚本会负责合并和维护 Booktrail 自己的规则。
+
+### 5. 启动图形界面
+
+安全断开 Kindle 与电脑的 USB 连接后：
+
+1. 打开 Kindle 的 KUAL。
+2. 找到 Booktrail 阅读统计菜单。
+3. 启动 Booktrail 阅读记录采集器。
+4. 也可以从 Kindle 主页打开 Booktrail 入口（如果设备已显示该入口）。
+
+图形界面启动后，即可查看本地阅读统计。
+
+## 日常使用
+
+KUAL 中的 Booktrail 菜单提供阅读记录采集器的启动和停止操作。
+
+- **开启阅读记录采集器**：启动阅读事件采集。
+- **停止阅读记录采集器**：停止当前采集进程。
+
+后台服务也会在 Kindle 系统启动、用户存储和系统框架就绪后按配置运行。正常使用时，不需要手动修改系统日志配置。
+
+## 数据与隐私
+
+- 阅读数据库保存在 Kindle 本地。
+- Booktrail 不要求登录账号或提供云服务 Token。
+- 阅读记录不会因为安装或升级程序而自动上传到远端。
+- 数据库包含个人阅读历史，应按重要个人数据进行备份。
+- 程序升级时，应保留现有的 `booktrail.db`。
+- 不要通过删除数据库来解决采集或界面问题。
+
+建议定期备份：
+
+```text
+/mnt/us/extensions/booktrail/booktrail.db
+```
+
+备份前应先停止采集，或使用可靠的 SQLite 备份方式，避免在数据库写入过程中直接复制文件。
+
+## 安装验证
+
+首次部署后，建议逐项确认：
+
+1. Kindle 文件系统中存在 `/mnt/us/extensions/booktrail/`。
+2. `config.xml`、`menu.json` 和 `bin/` 等程序文件位于正确目录。
+3. 初始化命令执行成功，没有报告数据库、日志配置或后台服务错误。
+4. KUAL 能显示 Booktrail 菜单。
+5. Booktrail 图形界面可以正常打开。
+6. 阅读一段时间后，重新打开 Booktrail，确认阅读记录和统计数据能够更新。
+7. 重启 Kindle 后，确认后台采集服务能够按配置启动。
+
+如果初始化命令失败，不要反复覆盖系统配置。先保留错误信息和数据库，再检查程序文件是否完整、设备是否满足运行条件。
+
+## 升级与维护
+
+升级前：
+
+1. 备份 `booktrail.db`。
+2. 确认新部署文件完整。
+3. 停止当前采集器。
+4. 更新程序文件时保留原有数据库。
+5. 按升级包提供的维护流程更新采集服务。
+6. 启动 Booktrail 并验证界面和阅读记录。
+
+**升级程序文件不等于重置阅读数据。** 不要用新部署包中的数据库替换设备上的数据库。
+
+## 停用与卸载
+
+如果只是暂时停止阅读采集，可使用 KUAL 中的停止采集器功能。
+
+如果要完整停用采集服务，通过 Kindle 上具有 root 权限的命令执行环境运行：
 
 ```sh
-./scripts/build-kindlhf-release.sh
+sh /mnt/us/extensions/booktrail/bin/metrics_setup.sh disable
 ```
 
-交叉编译需要设置：
+该管理命令会停止 Booktrail 采集器、移除 Booktrail 自己安装的后台服务，并从系统日志配置中移除 Booktrail 管理的规则。它会保留其他日志配置。
 
-```sh
-export BOOKTRAIL_ARMHF_TOOLCHAIN=/path/to/arm-kindlehf-linux-gnueabihf
-export BOOKTRAIL_ARMHF_SYSROOT=/path/to/kindle-sysroot
+确认停用成功后，再按需删除：
+
+```text
+/mnt/us/documents/Booktrail.sh
+/mnt/us/extensions/booktrail/
 ```
 
-完整编译规则请参阅源码中的 `Booktrail-GUI/BUILD.md`。
+删除程序目录前，请先将 `booktrail.db` 备份到其他位置。若希望保留阅读历史，不要删除唯一的数据库副本。
 
-## 版本与发布
+**不要直接删除、清空或覆盖 Kindle 系统中的 `syslog-ng.conf`，也不要手动删除其他系统服务配置。**
 
-当前版本：
+## 项目文件
 
-**v5.6.0**
+仓库中的 Kindle 部署文件主要包括：
 
-发布包应使用与 5.6.0 对应的部署文件和源码文件。下载后请根据发布目录中的 `SHA256SUMS` 校验文件完整性，并以 `VERSION` 文件确认版本。
+| 路径 | 用途 |
+|---|---|
+| `extensions/booktrail/bin/` | 图形界面、采集器和维护脚本 |
+| `extensions/booktrail/etc/` | 采集规则及后台服务配置 |
+| `extensions/booktrail/config.xml` | KUAL 扩展信息 |
+| `extensions/booktrail/menu.json` | KUAL 菜单定义 |
+| `documents/Booktrail.sh` | Kindle 主页启动入口 |
+| `SHA256SUMS` | 部署文件完整性校验清单 |
 
 ## 项目地址
 
-https://github.com/w1047865625-creator/Booktrail
+[GitHub - Booktrail](https://github.com/w1047865625-creator/Booktrail)
