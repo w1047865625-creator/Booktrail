@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "name": "开启阅读记录采集器",
+      "action": "./bin/booktrail-start.sh",
+      "exitmenu": true,
+      "refresh": false,
+      "internal": "Start Booktrail Reading Collector"
+    },
+    {
+      "name": "停止阅读记录采集器",
+      "action": "./bin/booktrail-stop.sh",
+      "exitmenu": true,
+      "refresh": false,
+      "internal": "Stop Booktrail Reading Collector"
+    }
+  ]
+}
